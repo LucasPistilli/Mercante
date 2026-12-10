@@ -85,10 +85,9 @@ class Pedidos(Base):
     frete = Column('Valor_frete', Float) # criar funcao para calcular o valor do frete
     criado_em = Column('criado_em', DateTime, server_default=func.now())
 
-    def __init__(self,usuario_id , loja_id , status_pedido , criado_em, valor_total):
+    def __init__(self, usuario_id, loja_id=None, status_pedido="PENDENTE", valor_total=0):
         self.usuario_id = usuario_id
         self.loja_id = loja_id
-        self.criado_em = criado_em
         self.status_pedido = status_pedido #criar funcao para atualizar o status do pedido
         self.valor_total = valor_total #criar funcao para calcular o valor total do pedido
 
@@ -119,8 +118,8 @@ class Avaliacoes(Base):
     nota = Column('nota', Integer, nullable=False) # 1 a 5, não pode ter número quebrado, criar a função
     comentario = Column('comentario', String)
 
-def __init__(self, pedido_id , comprador_id, nota , comentario):
-    self.pedido_id = pedido_id
-    self.comprador_id = comprador_id
-    self.nota = nota
-    self.comentario = comentario
+    def __init__(self, pedido_id , comprador_id, nota , comentario):
+        self.pedido_id = pedido_id
+        self.comprador_id = comprador_id
+        self.nota = nota
+        self.comentario = comentario

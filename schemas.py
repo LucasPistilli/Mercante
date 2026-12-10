@@ -1,4 +1,4 @@
-from pydantic import BaseModel , EmailStr
+from pydantic import BaseModel , EmailStr, Field
 
 
 class UsuarioSchema(BaseModel):
@@ -8,8 +8,33 @@ class UsuarioSchema(BaseModel):
     senha: str
     cpf_cnpj : str
 
-class Config:
-    from_attributes = True
+    class Config:
+        from_attributes = True
+
+
+class PedidoSchema(BaseModel):
+    id_usuario: int
+
+    class Config:
+        from_attributes = True
+
+
+class StatusPedidoSchema(BaseModel):
+    status_pedido: str  # PENDENTE, PAGO, ENVIADO, ENTREGUE, CANCELADO
+
+
+class AvaliacaoSchema(BaseModel):
+    comprador_id: int
+    nota: int = Field(ge=1, le=5)
+    comentario: str
+
+
+class LoginSchema(BaseModel):
+    email: EmailStr
+    senha: str
+
+    class Config:
+        from_attributes = True
 
 
 class LojaSchema(BaseModel):
