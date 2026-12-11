@@ -14,6 +14,7 @@ class UsuarioSchema(BaseModel):
 
 class PedidoSchema(BaseModel):
     id_usuario: int
+    loja_id: int  # loja onde o pedido é feito (sem ela o pedido não aparece nas vendas nem pode ser apagado)
 
     class Config:
         from_attributes = True

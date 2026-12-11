@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from typing import Annotated
 from dependes import pegar_sessao
 from schemas import PedidoSchema, StatusPedidoSchema
-from models import Pedidos, Itens_pedidos, Loja
+from models import Pedidos, Itens_pedidos, Loja, Usuario
 
 orders_router = APIRouter(prefix="/orders", tags=["orders"])
 
@@ -36,10 +36,20 @@ async def detalhes_pedido(pedido_id: int,
     itens = session.query(Itens_pedidos).filter(Itens_pedidos.id_pedido == pedido_id).all()
     return {"pedido": pedido, "itens": itens}
 
-@orders_router.post("/pedidos/")
+@orders_router.post("/pedidos/", status_code=status.HTTP_201_CREATED)
 async def criar_pedido(pedido_schema: PedidoSchema,
                        session: Annotated[Session, Depends(pegar_sessao)]):
-    novo_pedido = Pedidos(usuario_id=pedido_schema.id_usuario)
+    # O SQLite não confere a ForeignKey sozinho, então verificamos aqui
+    usuario = session.query(Usuario).filter(Usuario.id == pedido_schema.id_usuario).first()
+    if not usuario:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                            detail="Usuário não encontrado")
+    loja = session.query(Loja).filter(Loja.id == pedido_schema.loja_id).first()
+    if not loja:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                            detail="Loja não encontrada")
+
+    novo_pedido = Pedidos(usuario_id=pedido_schema.id_usuario, loja_id=pedido_schema.loja_id)
     session.add(novo_pedido)
     session.commit()
     return {"Mensagem": f"Pedido criado com sucesso. ID do pedido: {novo_pedido.id}"}
