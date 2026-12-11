@@ -62,3 +62,17 @@ async def atualizar_pedido(pedido_id: int,
     session.commit()
     session.refresh(pedido)
     return {"Mensagem": "Pedido atualizado com sucesso", "pedido": pedido}
+
+@orders_router.delete("/pedidos/{pedido_id}/")
+async def remover_pedido(pedido_id: int, usuario_id: int, loja_id:int,  session: Annotated[Session, Depends(pegar_sessao)]):
+    deletar = session.query(Pedidos).filter(  Pedidos.id == pedido_id
+                                            , Pedidos.usuario_id == usuario_id
+                                            , Pedidos.loja_id == loja_id).first()
+    if not deletar:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Pedido não encontrado"
+            )
+    session.delete(deletar)
+    session.commit()
+    return {"Pedido deletado com sucesso"}

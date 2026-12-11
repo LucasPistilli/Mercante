@@ -83,4 +83,16 @@ async def atualizar_dados(usuario_id : int,usuario_schema : UsuarioSchema, sessi
     session.commit()
     session.refresh(atualizar_usuario)
     return {"Usuário atualizado com sucesso"}
+
+@auth_router.delete("/usuario/{usuario_id}/")
+async def remover_usuario(usuario_id: int,  session: Annotated[Session, Depends(pegar_sessao)]):
+    deletar = session.query(Usuario).filter(Usuario.id == usuario_id).first()
+    if not deletar:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Usuario não encontrado."
+            )
+    session.delete(deletar)
+    session.commit()
+    return {"Usuário deletado com sucesso!"}
     
